@@ -24,7 +24,18 @@ class NetworkMonitorService : Service() {
         var currentDownSpeedBps: Long = 0
         var currentUpSpeedBps: Long = 0
         var isConnected: Boolean = false
+        var isCellularActive: Boolean = false
         const val CHANNEL_ID = "GigatyChannel"
+
+        fun isCellularConnected(context: Context): Boolean {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = cm.activeNetwork ?: return false
+            val capabilities = cm.getNetworkCapabilities(network) ?: return false
+            val hasInternet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            val isCellular = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+            val isWifi = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+            return hasInternet && isCellular && !isWifi
+        }
 
         fun syncBackgroundUsage(context: Context) {
             val prefs = context.getSharedPreferences("GigatyPrefs", Context.MODE_PRIVATE)
@@ -35,8 +46,14 @@ class NetworkMonitorService : Service() {
             if (rx < 0 || tx < 0) return
 
             val currentSystemTotal = rx + tx
-            val lastCheckpoint = prefs.getLong("lastCheckpointBytes", -1L)
 
+            // إذا كنا على واي فاي أو غير متصلين ببيانات الجوال، نحدّث النقطة المرجعية فقط ولا نخصم من الباقة
+            if (!isCellularConnected(context)) {
+                prefs.edit().putLong("lastCheckpointBytes", currentSystemTotal).apply()
+                return
+            }
+
+            val lastCheckpoint = prefs.getLong("lastCheckpointBytes", -1L)
             if (lastCheckpoint > 0 && currentSystemTotal >= lastCheckpoint) {
                 val missedBytes = currentSystemTotal - lastCheckpoint
                 val currentConsumed = prefs.getLong("consumedBytes", 0L)
@@ -52,11 +69,13 @@ class NetworkMonitorService : Service() {
 
     private val monitorRunnable = object : Runnable {
         override fun run() {
-            isConnected = checkNetworkConnection()
+            isConnected = checkAnyNetworkConnection()
+            isCellularActive = isCellularConnected(this@NetworkMonitorService)
+
             val rx = TrafficStats.getTotalRxBytes()
             val tx = TrafficStats.getTotalTxBytes()
 
-            if (isConnected && rx >= 0 && tx >= 0) {
+            if (isCellularActive && rx >= 0 && tx >= 0) {
                 if (prevRx > 0 && prevTx > 0) {
                     val dRx = (rx - prevRx).coerceAtLeast(0)
                     val dTx = (tx - prevTx).coerceAtLeast(0)
@@ -79,6 +98,7 @@ class NetworkMonitorService : Service() {
                 prevRx = rx
                 prevTx = tx
             } else {
+                // عند الاتصال بالواي فاي أو انقطاع بيانات الجوال: تصفير عداد السرعة وتحديث النقطة المرجعية دون خصم
                 currentDownSpeedBps = 0
                 currentUpSpeedBps = 0
                 if (rx >= 0 && tx >= 0) {
@@ -101,7 +121,7 @@ class NetworkMonitorService : Service() {
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("قيقاتي")
-            .setContentText("مراقبة مستمرة لاستهلاك الباقة في الخلفية")
+            .setContentText("مراقبة استهلاك بيانات الجوال فقط")
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setOngoing(true)
             .build()
@@ -119,7 +139,7 @@ class NetworkMonitorService : Service() {
         super.onTaskRemoved(rootIntent)
     }
 
-    private fun checkNetworkConnection(): Boolean {
+    private fun checkAnyNetworkConnection(): Boolean {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = cm.activeNetwork ?: return false
         val capabilities = cm.getNetworkCapabilities(network) ?: return false
