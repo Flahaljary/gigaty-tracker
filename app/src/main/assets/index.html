@@ -123,7 +123,7 @@
         .styled-input {
             width: 100%;
             background-color: var(--bg-input);
-            border: 1px solid transparent;
+            border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 10px 12px;
             font-size: 13px;
@@ -131,6 +131,8 @@
             color: var(--text-main);
             outline: none;
             transition: 0.2s;
+            direction: ltr;
+            text-align: right;
         }
 
         .styled-input:focus {
@@ -162,7 +164,7 @@
             color: #fff;
             border: none;
             border-radius: 12px;
-            padding: 10px 22px;
+            padding: 11px 22px;
             font-size: 14px;
             font-weight: 700;
             cursor: pointer;
@@ -172,6 +174,15 @@
 
         .btn-primary:hover {
             background-color: var(--primary-blue-hover);
+        }
+
+        .feedback-msg {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            min-height: 18px;
+            color: var(--success-green);
         }
 
         .speed-card-header {
@@ -434,7 +445,6 @@
 </head>
 <body>
 
-    <!-- البطاقة 1 (أعلى): إعداد الباقة والتواريخ -->
     <div class="card">
         <div class="header-top">
             <h1 class="app-title">قيقاتي</h1>
@@ -465,9 +475,9 @@
         </div>
 
         <button class="btn-primary" onclick="savePackage()">حفظ وتفعيل الباقة</button>
+        <div class="feedback-msg" id="feedbackMsg"></div>
     </div>
 
-    <!-- البطاقة 2 (المنتصف): مراقب الشبكة اللحظي -->
     <div class="card">
         <div class="speed-card-header">
             <div class="live-status">
@@ -496,7 +506,6 @@
         </div>
     </div>
 
-    <!-- البطاقة 3 (أسفل): الإحصائيات والدوائر التفاعلية -->
     <div class="card">
         <div class="total-banner">
             <span class="total-banner-title">إجمالي الباقة</span>
@@ -558,10 +567,19 @@
 
         const CIRCUMFERENCE = 2 * Math.PI * 44;
 
+        function showFeedback(text, isError = false) {
+            const el = document.getElementById('feedbackMsg');
+            el.style.color = isError ? 'var(--danger-red)' : 'var(--success-green)';
+            el.textContent = text;
+            setTimeout(() => {
+                if (el.textContent === text) el.textContent = '';
+            }, 3000);
+        }
+
         function parseArabicNumber(str) {
             const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
-            let normalized = str.replace(/[٠-٩]/g, d => arabicDigits.indexOf(d));
-            normalized = normalized.replace(/٫/g, '.');
+            let normalized = (str || '').replace(/[٠-٩]/g, d => arabicDigits.indexOf(d));
+            normalized = normalized.replace(/٫/g, '.').replace(/,/g, '.');
             const match = normalized.match(/(\d+(\.\d+)?)/);
             return match ? parseFloat(match[1]) : NaN;
         }
@@ -598,22 +616,17 @@
 
         function savePackage() {
             const input = document.getElementById('packageInput').value;
-            const startDate = document.getElementById('startDateInput').value;
-            const endDate = document.getElementById('endDateInput').value;
+            const startDate = document.getElementById('startDateInput').value || new Date().toISOString().split('T')[0];
+            const endDate = document.getElementById('endDateInput').value || startDate;
             const val = parseArabicNumber(input);
 
             if (isNaN(val) || val <= 0) {
-                alert('الرجاء إدخال حجم باقة صحيح (مثلاً: 10)');
-                return;
-            }
-
-            if (!startDate || !endDate) {
-                alert('الرجاء تحديد تاريخ التفعيل وتاريخ الانتهاء');
+                showFeedback('أدخل حجم الباقة أولاً (مثال: 10)', true);
                 return;
             }
 
             if (new Date(endDate) < new Date(startDate)) {
-                alert('تاريخ الانتهاء يجب أن يكون بعد تاريخ التفعيل');
+                showFeedback('تاريخ الانتهاء يجب أن يكون بعد تاريخ التفعيل', true);
                 return;
             }
 
@@ -622,27 +635,27 @@
             state.startDate = startDate;
             state.endDate = endDate;
 
-            if (window.AndroidBridge) {
+            if (window.AndroidBridge && typeof window.AndroidBridge.savePackageData === 'function') {
                 window.AndroidBridge.savePackageData(state.totalMB, startDate, endDate);
             }
 
             document.getElementById('packageInput').value = '';
             saveAndRender();
+            showFeedback('تم حفظ وتفعيل الباقة بنجاح');
         }
 
         function resetAll() {
-            if (confirm('هل أنت متأكد من تصفير الباقة وإيقاف الحساب؟')) {
-                state.totalMB = 0;
-                state.consumedMB = 0;
-                state.startDate = '';
-                state.endDate = '';
+            state.totalMB = 0;
+            state.consumedMB = 0;
+            state.startDate = '';
+            state.endDate = '';
 
-                if (window.AndroidBridge) {
-                    window.AndroidBridge.resetPackageData();
-                }
-
-                saveAndRender();
+            if (window.AndroidBridge && typeof window.AndroidBridge.resetPackageData === 'function') {
+                window.AndroidBridge.resetPackageData();
             }
+
+            saveAndRender();
+            showFeedback('تم تصفير الباقة');
         }
 
         function updateNetworkStatusUI(isOnline) {
@@ -666,26 +679,31 @@
         window.addEventListener('offline', () => updateNetworkStatusUI(false));
 
         setInterval(() => {
-            if (window.AndroidBridge) {
-                const rawData = window.AndroidBridge.getRealTimeStats();
-                const stats = JSON.parse(rawData);
+            if (window.AndroidBridge && typeof window.AndroidBridge.getRealTimeStats === 'function') {
+                try {
+                    const rawData = window.AndroidBridge.getRealTimeStats();
+                    const stats = JSON.parse(rawData);
 
-                updateNetworkStatusUI(stats.isConnected);
+                    updateNetworkStatusUI(Boolean(stats.isConnected));
 
-                if (stats.isConnected) {
-                    document.getElementById('downSpeed').textContent = formatSpeed(stats.downKBps);
-                    document.getElementById('upSpeed').textContent = formatSpeed(stats.upKBps);
+                    if (stats.isConnected) {
+                        document.getElementById('downSpeed').textContent = formatSpeed(stats.downKBps || 0);
+                        document.getElementById('upSpeed').textContent = formatSpeed(stats.upKBps || 0);
+                    }
+
+                    if (typeof stats.totalMB === 'number' && stats.totalMB > 0) {
+                        state.totalMB = stats.totalMB;
+                        state.consumedMB = stats.consumedMB || 0;
+                        state.startDate = stats.startDate || state.startDate;
+                        state.endDate = stats.endDate || state.endDate;
+                    }
+                    render();
+                } catch (e) {
+                    render();
                 }
-
-                state.totalMB = stats.totalMB;
-                state.consumedMB = stats.consumedMB;
-                state.startDate = stats.startDate;
-                state.endDate = stats.endDate;
-                render();
                 return;
             }
 
-            // وضع المعاينة في المتصفح فقط إذا لم يكن داخل تطبيق أندرويد
             const isOnline = navigator.onLine;
             updateNetworkStatusUI(isOnline);
             if (!isOnline) return;
@@ -696,4 +714,106 @@
             document.getElementById('upSpeed').textContent = formatSpeed(upKBps);
 
             if (state.totalMB > 0 && state.consumedMB < state.totalMB) {
-                state.consumedMB = Math.min(state.totalMB, state.consumedMB + (downKB
+                state.consumedMB = Math.min(state.totalMB, state.consumedMB + (downKBps + upKBps) / 1024);
+                localStorage.setItem('gigatyWebState', JSON.stringify(state));
+                render();
+            }
+        }, 1000);
+
+        function render() {
+            const remainingMB = Math.max(0, state.totalMB - state.consumedMB);
+
+            let consumedPct = 0;
+            let remainingPct = 0;
+
+            if (state.totalMB > 0) {
+                consumedPct = Math.min(100, (state.consumedMB / state.totalMB) * 100);
+                remainingPct = Math.max(0, 100 - consumedPct);
+            }
+
+            document.getElementById('totalPackageDisplay').textContent = (state.totalMB / 1024).toFixed(2) + ' GB';
+            document.getElementById('consumedVal').textContent = formatData(state.consumedMB);
+            document.getElementById('remainingVal').textContent = formatData(remainingMB);
+
+            document.getElementById('consumedPct').textContent = `مستهلك ${Math.round(consumedPct)}%`;
+            document.getElementById('remainingPct').textContent = `متبقي ${Math.round(remainingPct)}%`;
+            document.getElementById('linearPctText').textContent = Math.round(consumedPct) + '%';
+
+            const validityBar = document.getElementById('validityBar');
+            if (state.totalMB > 0 && state.startDate && state.endDate) {
+                validityBar.style.display = 'flex';
+                document.getElementById('dateRangeText').textContent = `${state.startDate} ➔ ${state.endDate}`;
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const end = new Date(state.endDate);
+                end.setHours(0, 0, 0, 0);
+
+                const diffDays = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+                const daysBadge = document.getElementById('daysLeftBadge');
+
+                if (diffDays > 0) {
+                    daysBadge.textContent = `متبقي ${diffDays} يوم`;
+                    daysBadge.style.backgroundColor = 'var(--primary-blue)';
+                } else if (diffDays === 0) {
+                    daysBadge.textContent = 'تنتهي اليوم';
+                    daysBadge.style.backgroundColor = '#d97706';
+                } else {
+                    daysBadge.textContent = 'منتهية الصلاحية';
+                    daysBadge.style.backgroundColor = 'var(--danger-red)';
+                }
+            } else {
+                validityBar.style.display = 'none';
+            }
+
+            const consumedCircle = document.getElementById('consumedCircle');
+            const remainingCircle = document.getElementById('remainingCircle');
+
+            consumedCircle.style.strokeDashoffset = CIRCUMFERENCE - (consumedPct / 100) * CIRCUMFERENCE;
+            remainingCircle.style.strokeDashoffset = CIRCUMFERENCE - (remainingPct / 100) * CIRCUMFERENCE;
+
+            const remValEl = document.getElementById('remainingVal');
+            if (state.totalMB > 0 && remainingPct <= 20) {
+                remainingCircle.setAttribute('stroke', '#dc2626');
+                remValEl.classList.add('danger');
+            } else {
+                remainingCircle.setAttribute('stroke', '#16a34a');
+                remValEl.classList.remove('danger');
+            }
+
+            const linearFill = document.getElementById('linearFill');
+            linearFill.style.width = consumedPct + '%';
+            linearFill.style.backgroundColor = consumedPct >= 80 ? '#dc2626' : '#1d63dc';
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', state.theme);
+            localStorage.setItem('gigatyWebState', JSON.stringify(state));
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('gigatyWebState', JSON.stringify(state));
+            render();
+        }
+
+        window.onload = () => {
+            setDefaultDates();
+            updateNetworkStatusUI(navigator.onLine);
+            const saved = localStorage.getItem('gigatyWebState');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.theme = parsed.theme || 'light';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                state.totalMB = parsed.totalMB || 0;
+                state.consumedMB = parsed.consumedMB || 0;
+                state.startDate = parsed.startDate || '';
+                state.endDate = parsed.endDate || '';
+                if (state.startDate) document.getElementById('startDateInput').value = state.startDate;
+                if (state.endDate) document.getElementById('endDateInput').value = state.endDate;
+            }
+            render();
+        };
+    </script>
+</body>
+</html>
