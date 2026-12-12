@@ -120,10 +120,12 @@ class MainActivity : AppCompatActivity() {
             val startDate = prefs.getString("startDate", "") ?: ""
             val endDate = prefs.getString("endDate", "") ?: ""
 
+            val cellularNow = NetworkMonitorService.isCellularConnected(context)
+
             val json = JSONObject()
-            json.put("isConnected", NetworkMonitorService.isConnected)
-            json.put("downKBps", NetworkMonitorService.currentDownSpeedBps / 1024.0)
-            json.put("upKBps", NetworkMonitorService.currentUpSpeedBps / 1024.0)
+            json.put("isConnected", cellularNow)
+            json.put("downKBps", if (cellularNow) NetworkMonitorService.currentDownSpeedBps / 1024.0 else 0.0)
+            json.put("upKBps", if (cellularNow) NetworkMonitorService.currentUpSpeedBps / 1024.0 else 0.0)
             json.put("totalMB", totalMB)
             json.put("consumedMB", consumedMB)
             json.put("startDate", startDate)
