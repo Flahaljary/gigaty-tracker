@@ -135,7 +135,21 @@
             text-align: right;
         }
 
-        .styled-input:focus {
+        .date-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 9px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            outline: none;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .styled-input:focus, .date-input:focus {
             border-color: var(--primary-blue);
             background-color: var(--bg-card);
         }
@@ -150,7 +164,7 @@
         .date-field {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 5px;
         }
 
         .date-field label {
@@ -262,7 +276,7 @@
         }
 
         .speed-value {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 800;
             direction: ltr;
             text-align: right;
@@ -466,11 +480,11 @@
         <div class="dates-grid">
             <div class="date-field">
                 <label>تاريخ التفعيل</label>
-                <input type="date" id="startDateInput" class="styled-input">
+                <input type="date" id="startDateInput" class="date-input">
             </div>
             <div class="date-field">
                 <label>تاريخ الانتهاء</label>
-                <input type="date" id="endDateInput" class="styled-input">
+                <input type="date" id="endDateInput" class="date-input">
             </div>
         </div>
 
@@ -491,7 +505,7 @@
             <div class="speed-box">
                 <div class="speed-info">
                     <span class="speed-title">التنزيل (Download)</span>
-                    <span class="speed-value" id="downSpeed" style="color: var(--success-green);">0 KB/s</span>
+                    <span class="speed-value" id="downSpeed" style="color: var(--success-green);">0 B/s</span>
                 </div>
                 <div class="speed-icon icon-down">↓</div>
             </div>
@@ -499,7 +513,7 @@
             <div class="speed-box">
                 <div class="speed-info">
                     <span class="speed-title">التحميل (Upload)</span>
-                    <span class="speed-value" id="upSpeed" style="color: var(--primary-blue);">0 KB/s</span>
+                    <span class="speed-value" id="upSpeed" style="color: var(--primary-blue);">0 B/s</span>
                 </div>
                 <div class="speed-icon icon-up">↑</div>
             </div>
@@ -518,6 +532,7 @@
         </div>
 
         <div class="circles-grid">
+            <!-- دائرة إجمالي الاستهلاك (أصبحت في الموضع الأول) -->
             <div class="circle-box">
                 <div class="svg-wrapper">
                     <svg viewBox="0 0 100 100">
@@ -532,6 +547,7 @@
                 <span class="circle-label">إجمالي الاستهلاك</span>
             </div>
 
+            <!-- دائرة المتبقي من الباقة (أصبحت في الموضع الثاني) -->
             <div class="circle-box">
                 <div class="svg-wrapper">
                     <svg viewBox="0 0 100 100">
@@ -594,12 +610,28 @@
             }
         }
 
-        function formatSpeed(kbps) {
-            if (kbps <= 0) return '0 KB/s';
-            if (kbps >= 1024) {
-                return (kbps / 1024).toFixed(2) + ' MB/s';
+        // تنسيق السرعة بدءاً من البايت B/s ثم KB/s ثم MB/s ثم GB/s
+        function formatSpeedFromKBps(kbps) {
+            const bytesPerSec = Math.max(0, (kbps || 0) * 1024);
+            if (bytesPerSec < 1024) {
+                return Math.round(bytesPerSec) + ' B/s';
             }
-            return Math.round(kbps) + ' KB/s';
+            const kb = bytesPerSec / 1024;
+            if (kb < 1024) {
+                return kb.toFixed(1) + ' KB/s';
+            }
+            const mb = kb / 1024;
+            if (mb < 1024) {
+                return mb.toFixed(2) + ' MB/s';
+            }
+            return (mb / 1024).toFixed(2) + ' GB/s';
+        }
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
         }
 
         function setDefaultDates() {
@@ -610,13 +642,13 @@
             const startEl = document.getElementById('startDateInput');
             const endEl = document.getElementById('endDateInput');
 
-            if (!startEl.value) startEl.value = today.toISOString().split('T')[0];
-            if (!endEl.value) endEl.value = nextMonth.toISOString().split('T')[0];
+            if (!startEl.value) startEl.value = formatDateISO(today);
+            if (!endEl.value) endEl.value = formatDateISO(nextMonth);
         }
 
         function savePackage() {
             const input = document.getElementById('packageInput').value;
-            const startDate = document.getElementById('startDateInput').value || new Date().toISOString().split('T')[0];
+            const startDate = document.getElementById('startDateInput').value || formatDateISO(new Date());
             const endDate = document.getElementById('endDateInput').value || startDate;
             const val = parseArabicNumber(input);
 
@@ -670,8 +702,8 @@
                 dot.classList.add('offline');
                 badge.classList.add('offline');
                 badge.textContent = 'غير متصل (متوقف)';
-                document.getElementById('downSpeed').textContent = '0 KB/s';
-                document.getElementById('upSpeed').textContent = '0 KB/s';
+                document.getElementById('downSpeed').textContent = '0 B/s';
+                document.getElementById('upSpeed').textContent = '0 B/s';
             }
         }
 
@@ -687,8 +719,8 @@
                     updateNetworkStatusUI(Boolean(stats.isConnected));
 
                     if (stats.isConnected) {
-                        document.getElementById('downSpeed').textContent = formatSpeed(stats.downKBps || 0);
-                        document.getElementById('upSpeed').textContent = formatSpeed(stats.upKBps || 0);
+                        document.getElementById('downSpeed').textContent = formatSpeedFromKBps(stats.downKBps || 0);
+                        document.getElementById('upSpeed').textContent = formatSpeedFromKBps(stats.upKBps || 0);
                     }
 
                     if (typeof stats.totalMB === 'number' && stats.totalMB > 0) {
@@ -708,10 +740,10 @@
             updateNetworkStatusUI(isOnline);
             if (!isOnline) return;
 
-            const downKBps = Math.random() * 900 + 10;
-            const upKBps = Math.random() * 180 + 5;
-            document.getElementById('downSpeed').textContent = formatSpeed(downKBps);
-            document.getElementById('upSpeed').textContent = formatSpeed(upKBps);
+            const downKBps = Math.random() * 900 + 0.2;
+            const upKBps = Math.random() * 180 + 0.1;
+            document.getElementById('downSpeed').textContent = formatSpeedFromKBps(downKBps);
+            document.getElementById('upSpeed').textContent = formatSpeedFromKBps(upKBps);
 
             if (state.totalMB > 0 && state.consumedMB < state.totalMB) {
                 state.consumedMB = Math.min(state.totalMB, state.consumedMB + (downKBps + upKBps) / 1024);
