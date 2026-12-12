@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AlertDialog
@@ -28,11 +29,14 @@ class MainActivity : AppCompatActivity() {
             requestUsageStatsPermission()
         }
 
-        val serviceIntent = Intent(this, NetworkMonitorService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(serviceIntent)
-        } else {
-            startService(serviceIntent)
+        try {
+            val serviceIntent = Intent(this, NetworkMonitorService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } catch (_: Exception) {
         }
 
         webView = WebView(this)
@@ -42,9 +46,11 @@ class MainActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = true
+            databaseEnabled = true
         }
 
         webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
         webView.addJavascriptInterface(WebAppInterface(this), "AndroidBridge")
         webView.loadUrl("file:///android_asset/index.html")
     }
