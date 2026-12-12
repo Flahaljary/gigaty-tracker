@@ -109,7 +109,32 @@
         .subtitle {
             font-size: 12px;
             color: var(--text-muted);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
+        }
+
+        .inputs-panel {
+            display: block;
+        }
+
+        .inputs-panel.hidden {
+            display: none;
+        }
+
+        .active-summary-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .active-summary-bar.visible {
+            display: flex;
         }
 
         .input-row {
@@ -495,33 +520,41 @@
                 <button class="pill-btn" onclick="resetAll()">تصفير</button>
             </div>
         </div>
-        <p class="subtitle">أدخل حجم الباقة وتاريخ التفعيل والانتهاء ليبدأ الخصم اللحظي</p>
+        <p class="subtitle" id="cardSubtitle">أدخل حجم الباقة وتاريخ التفعيل والانتهاء ليبدأ الخصم اللحظي</p>
 
-        <div class="input-row">
-            <label class="input-label">الباقة:</label>
-            <input type="text" id="packageInput" class="styled-input" placeholder="مثال: 10 أو 15.5 قيقا">
-        </div>
+        <div class="inputs-panel" id="inputsPanel">
+            <div class="input-row">
+                <label class="input-label">الباقة:</label>
+                <input type="text" id="packageInput" class="styled-input" placeholder="مثال: 10 أو 15.5 قيقا">
+            </div>
 
-        <div class="dates-grid">
-            <div class="date-field">
-                <label>تاريخ التفعيل (يوم/شهر/سنة)</label>
-                <div class="ymd-selects">
-                    <select id="startDay" class="ymd-select"></select>
-                    <select id="startMonth" class="ymd-select"></select>
-                    <select id="startYear" class="ymd-select"></select>
+            <div class="dates-grid">
+                <div class="date-field">
+                    <label>تاريخ التفعيل (يوم/شهر/سنة)</label>
+                    <div class="ymd-selects">
+                        <select id="startDay" class="ymd-select"></select>
+                        <select id="startMonth" class="ymd-select"></select>
+                        <select id="startYear" class="ymd-select"></select>
+                    </div>
+                </div>
+                <div class="date-field">
+                    <label>تاريخ الانتهاء (يوم/شهر/سنة)</label>
+                    <div class="ymd-selects">
+                        <select id="endDay" class="ymd-select"></select>
+                        <select id="endMonth" class="ymd-select"></select>
+                        <select id="endYear" class="ymd-select"></select>
+                    </div>
                 </div>
             </div>
-            <div class="date-field">
-                <label>تاريخ الانتهاء (يوم/شهر/سنة)</label>
-                <div class="ymd-selects">
-                    <select id="endDay" class="ymd-select"></select>
-                    <select id="endMonth" class="ymd-select"></select>
-                    <select id="endYear" class="ymd-select"></select>
-                </div>
-            </div>
+
+            <button class="btn-primary" onclick="savePackage()">حفظ وتفعيل الباقة</button>
         </div>
 
-        <button class="btn-primary" onclick="savePackage()">حفظ وتفعيل الباقة</button>
+        <div class="active-summary-bar" id="activeSummaryBar">
+            <span>الباقة مفعّلة وجاري المراقبة</span>
+            <button class="pill-btn" onclick="openInputsForEdit()">تعديل الباقة</button>
+        </div>
+
         <div class="feedback-msg" id="feedbackMsg"></div>
     </div>
 
@@ -612,10 +645,35 @@
             consumedMB: 0,
             startDate: '',
             endDate: '',
-            theme: 'light'
+            theme: 'light',
+            inputsHidden: false
         };
 
         const CIRCUMFERENCE = 2 * Math.PI * 44;
+
+        function updateInputsVisibility() {
+            const panel = document.getElementById('inputsPanel');
+            const summary = document.getElementById('activeSummaryBar');
+            const subtitle = document.getElementById('cardSubtitle');
+
+            if (state.totalMB > 0 && state.inputsHidden) {
+                panel.classList.add('hidden');
+                summary.classList.add('visible');
+                subtitle.style.display = 'none';
+            } else {
+                panel.classList.remove('hidden');
+                summary.classList.remove('visible');
+                subtitle.style.display = 'block';
+            }
+        }
+
+        function openInputsForEdit() {
+            state.inputsHidden = false;
+            if (state.totalMB > 0) {
+                document.getElementById('packageInput').value = (state.totalMB / 1024).toString();
+            }
+            updateInputsVisibility();
+        }
 
         function populateDateSelects() {
             const dayIds = ['startDay', 'endDay'];
@@ -743,6 +801,7 @@
             state.consumedMB = 0;
             state.startDate = startDate;
             state.endDate = endDate;
+            state.inputsHidden = true;
 
             if (window.AndroidBridge && typeof window.AndroidBridge.savePackageData === 'function') {
                 window.AndroidBridge.savePackageData(state.totalMB, startDate, endDate);
@@ -758,6 +817,7 @@
             state.consumedMB = 0;
             state.startDate = '';
             state.endDate = '';
+            state.inputsHidden = false;
 
             if (window.AndroidBridge && typeof window.AndroidBridge.resetPackageData === 'function') {
                 window.AndroidBridge.resetPackageData();
@@ -858,6 +918,8 @@
         }, 1000);
 
         function render() {
+            updateInputsVisibility();
+
             const remainingMB = Math.max(0, state.totalMB - state.consumedMB);
 
             let consumedPct = 0;
@@ -947,6 +1009,7 @@
                 state.consumedMB = parsed.consumedMB || 0;
                 state.startDate = parsed.startDate || '';
                 state.endDate = parsed.endDate || '';
+                state.inputsHidden = Boolean(parsed.inputsHidden);
                 if (state.startDate) setSelectsFromISO('start', state.startDate);
                 if (state.endDate) setSelectsFromISO('end', state.endDate);
             }
