@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>قيقاتي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+        :root {
+            --bg-body: #f2f4f8;
+            --bg-card: #ffffff;
+            --bg-inner: #f8fafc;
+            --bg-input: #f1f5f9;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary-blue: #1d63dc;
+            --primary-blue-hover: #1550b8;
+            --danger-red: #dc2626;
+            --success-green: #16a34a;
+            --circle-track: #e2e8f0;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-inner: #0f172a;
+            --bg-input: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --circle-track: #334155;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 14px;
+            max-width: 480px;
+            margin: 0 auto;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill-btn {
+            background: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.95);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            min-width: 55px;
+        }
+
+        .styled-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .styled-input:focus {
+            border-color: var(--primary-blue);
+            background-color: var(--bg-card);
+        }
+
+        .dates-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .date-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .date-field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-blue-hover);
+        }
+
+        .speed-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .live-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--success-green);
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+            animation: pulse 1.5s infinite;
+        }
+
+        .pulse-dot.offline {
+            background-color: var(--danger-red);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background-color: rgba(22, 163, 74, 0.12);
+            color: var(--success-green);
+        }
+
+        .status-badge.offline {
+            background-color: rgba(220, 38, 38, 0.12);
+            color: var(--danger-red);
+        }
+
+        .speed-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .speed-box {
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .speed-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .speed-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .speed-value {
+            font-size: 16px;
+            font-weight: 800;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .speed-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .icon-down {
+            background-color: rgba(22, 163, 74, 0.12);
+            color: var(--success-green);
+        }
+
+        .icon-up {
+            background-color: rgba(29, 99, 220, 0.12);
+            color: var(--primary-blue);
+        }
+
+        .total-banner {
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .total-banner-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .total-banner-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            direction: ltr;
+        }
+
+        .validity-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(29, 99, 220, 0.06);
+            border: 1px dashed rgba(29, 99, 220, 0.3);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .days-badge {
+            background-color: var(--primary-blue);
+            color: #fff;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .circles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .circle-box {
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .svg-wrapper {
+            position: relative;
+            width: 105px;
+            height: 105px;
+            margin-bottom: 10px;
+        }
+
+        .svg-wrapper svg {
+            width: 105px;
+            height: 105px;
+            transform: rotate(-90deg);
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: var(--circle-track);
+            stroke-width: 8;
+        }
+
+        .circle-progress {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 276.46;
+            stroke-dashoffset: 276.46;
+            transition: stroke-dashoffset 0.5s ease, stroke 0.3s;
+        }
+
+        .circle-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 85%;
+        }
+
+        .circle-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--success-green);
+            direction: ltr;
+            display: block;
+            line-height: 1.2;
+        }
+
+        .circle-val.danger {
+            color: var(--danger-red);
+        }
+
+        .circle-pct {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .circle-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .progress-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .linear-track {
+            width: 100%;
+            height: 7px;
+            background-color: var(--circle-track);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .linear-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-blue);
+            border-radius: 10px;
+            transition: width 0.5s ease, background-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- البطاقة 1 (أعلى): إعداد الباقة والتواريخ -->
+    <div class="card">
+        <div class="header-top">
+            <h1 class="app-title">قيقاتي</h1>
+            <div class="controls-group">
+                <button class="pill-btn" onclick="toggleTheme()" title="الوضع الليلي/النهاري">
+                    <span>☀️</span>
+                    <span>🌙</span>
+                </button>
+                <button class="pill-btn" onclick="resetAll()">تصفير</button>
+            </div>
+        </div>
+        <p class="subtitle">أدخل حجم الباقة وتاريخ التفعيل والانتهاء ليبدأ الخصم اللحظي</p>
+
+        <div class="input-row">
+            <label class="input-label">الباقة:</label>
+            <input type="text" id="packageInput" class="styled-input" placeholder="مثال: 10 أو 15.5 قيقا">
+        </div>
+
+        <div class="dates-grid">
+            <div class="date-field">
+                <label>تاريخ التفعيل</label>
+                <input type="date" id="startDateInput" class="styled-input">
+            </div>
+            <div class="date-field">
+                <label>تاريخ الانتهاء</label>
+                <input type="date" id="endDateInput" class="styled-input">
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="savePackage()">حفظ وتفعيل الباقة</button>
+    </div>
+
+    <!-- البطاقة 2 (المنتصف): مراقب الشبكة اللحظي -->
+    <div class="card">
+        <div class="speed-card-header">
+            <div class="live-status">
+                <span class="pulse-dot" id="liveDot"></span>
+                <span>مراقب الشبكة اللحظي</span>
+            </div>
+            <span class="status-badge" id="connectionStatusBadge">متصل بالشبكة</span>
+        </div>
+
+        <div class="speed-grid">
+            <div class="speed-box">
+                <div class="speed-info">
+                    <span class="speed-title">التنزيل (Download)</span>
+                    <span class="speed-value" id="downSpeed" style="color: var(--success-green);">0 KB/s</span>
+                </div>
+                <div class="speed-icon icon-down">↓</div>
+            </div>
+
+            <div class="speed-box">
+                <div class="speed-info">
+                    <span class="speed-title">التحميل (Upload)</span>
+                    <span class="speed-value" id="upSpeed" style="color: var(--primary-blue);">0 KB/s</span>
+                </div>
+                <div class="speed-icon icon-up">↑</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- البطاقة 3 (أسفل): الإحصائيات والدوائر التفاعلية -->
+    <div class="card">
+        <div class="total-banner">
+            <span class="total-banner-title">إجمالي الباقة</span>
+            <span class="total-banner-value" id="totalPackageDisplay">0.00 GB</span>
+        </div>
+
+        <div class="validity-bar" id="validityBar" style="display: none;">
+            <span id="dateRangeText">-- / --</span>
+            <span class="days-badge" id="daysLeftBadge">0 يوم متبقي</span>
+        </div>
+
+        <div class="circles-grid">
+            <div class="circle-box">
+                <div class="svg-wrapper">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="circle-bg" cx="50" cy="50" r="44"></circle>
+                        <circle class="circle-progress" id="consumedCircle" cx="50" cy="50" r="44" stroke="#dc2626"></circle>
+                    </svg>
+                    <div class="circle-content">
+                        <span class="circle-val danger" id="consumedVal">0.00 GB</span>
+                        <span class="circle-pct" id="consumedPct">مستهلك 0%</span>
+                    </div>
+                </div>
+                <span class="circle-label">إجمالي الاستهلاك</span>
+            </div>
+
+            <div class="circle-box">
+                <div class="svg-wrapper">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="circle-bg" cx="50" cy="50" r="44"></circle>
+                        <circle class="circle-progress" id="remainingCircle" cx="50" cy="50" r="44" stroke="#16a34a"></circle>
+                    </svg>
+                    <div class="circle-content">
+                        <span class="circle-val" id="remainingVal">0.00 GB</span>
+                        <span class="circle-pct" id="remainingPct">متبقي 0%</span>
+                    </div>
+                </div>
+                <span class="circle-label">المتبقي من الباقة</span>
+            </div>
+        </div>
+
+        <div class="progress-section-header">
+            <span>نسبة استهلاك الباقة</span>
+            <span id="linearPctText">0%</span>
+        </div>
+        <div class="linear-track">
+            <div class="linear-fill" id="linearFill"></div>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            totalMB: 0,
+            consumedMB: 0,
+            startDate: '',
+            endDate: '',
+            theme: 'light'
+        };
+
+        const CIRCUMFERENCE = 2 * Math.PI * 44;
+
+        function parseArabicNumber(str) {
+            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+            let normalized = str.replace(/[٠-٩]/g, d => arabicDigits.indexOf(d));
+            normalized = normalized.replace(/٫/g, '.');
+            const match = normalized.match(/(\d+(\.\d+)?)/);
+            return match ? parseFloat(match[1]) : NaN;
+        }
+
+        function formatData(mb) {
+            if (mb <= 0) return '0.00 GB';
+            const gb = mb / 1024;
+            if (gb >= 1) {
+                return gb.toFixed(2) + ' GB';
+            } else {
+                return mb.toFixed(1) + ' MB';
+            }
+        }
+
+        function formatSpeed(kbps) {
+            if (kbps <= 0) return '0 KB/s';
+            if (kbps >= 1024) {
+                return (kbps / 1024).toFixed(2) + ' MB/s';
+            }
+            return Math.round(kbps) + ' KB/s';
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const nextMonth = new Date();
+            nextMonth.setDate(today.getDate() + 30);
+
+            const startEl = document.getElementById('startDateInput');
+            const endEl = document.getElementById('endDateInput');
+
+            if (!startEl.value) startEl.value = today.toISOString().split('T')[0];
+            if (!endEl.value) endEl.value = nextMonth.toISOString().split('T')[0];
+        }
+
+        function savePackage() {
+            const input = document.getElementById('packageInput').value;
+            const startDate = document.getElementById('startDateInput').value;
+            const endDate = document.getElementById('endDateInput').value;
+            const val = parseArabicNumber(input);
+
+            if (isNaN(val) || val <= 0) {
+                alert('الرجاء إدخال حجم باقة صحيح (مثلاً: 10)');
+                return;
+            }
+
+            if (!startDate || !endDate) {
+                alert('الرجاء تحديد تاريخ التفعيل وتاريخ الانتهاء');
+                return;
+            }
+
+            if (new Date(endDate) < new Date(startDate)) {
+                alert('تاريخ الانتهاء يجب أن يكون بعد تاريخ التفعيل');
+                return;
+            }
+
+            state.totalMB = val * 1024;
+            state.consumedMB = 0;
+            state.startDate = startDate;
+            state.endDate = endDate;
+
+            if (window.AndroidBridge) {
+                window.AndroidBridge.savePackageData(state.totalMB, startDate, endDate);
+            }
+
+            document.getElementById('packageInput').value = '';
+            saveAndRender();
+        }
+
+        function resetAll() {
+            if (confirm('هل أنت متأكد من تصفير الباقة وإيقاف الحساب؟')) {
+                state.totalMB = 0;
+                state.consumedMB = 0;
+                state.startDate = '';
+                state.endDate = '';
+
+                if (window.AndroidBridge) {
+                    window.AndroidBridge.resetPackageData();
+                }
+
+                saveAndRender();
+            }
+        }
+
+        function updateNetworkStatusUI(isOnline) {
+            const dot = document.getElementById('liveDot');
+            const badge = document.getElementById('connectionStatusBadge');
+
+            if (isOnline) {
+                dot.classList.remove('offline');
+                badge.classList.remove('offline');
+                badge.textContent = 'متصل بالشبكة';
+            } else {
+                dot.classList.add('offline');
+                badge.classList.add('offline');
+                badge.textContent = 'غير متصل (متوقف)';
+                document.getElementById('downSpeed').textContent = '0 KB/s';
+                document.getElementById('upSpeed').textContent = '0 KB/s';
+            }
+        }
+
+        window.addEventListener('online', () => updateNetworkStatusUI(true));
+        window.addEventListener('offline', () => updateNetworkStatusUI(false));
+
+        setInterval(() => {
+            if (window.AndroidBridge) {
+                const rawData = window.AndroidBridge.getRealTimeStats();
+                const stats = JSON.parse(rawData);
+
+                updateNetworkStatusUI(stats.isConnected);
+
+                if (stats.isConnected) {
+                    document.getElementById('downSpeed').textContent = formatSpeed(stats.downKBps);
+                    document.getElementById('upSpeed').textContent = formatSpeed(stats.upKBps);
+                }
+
+                state.totalMB = stats.totalMB;
+                state.consumedMB = stats.consumedMB;
+                state.startDate = stats.startDate;
+                state.endDate = stats.endDate;
+                render();
+                return;
+            }
+
+            // وضع المعاينة في المتصفح فقط إذا لم يكن داخل تطبيق أندرويد
+            const isOnline = navigator.onLine;
+            updateNetworkStatusUI(isOnline);
+            if (!isOnline) return;
+
+            const downKBps = Math.random() * 900 + 10;
+            const upKBps = Math.random() * 180 + 5;
+            document.getElementById('downSpeed').textContent = formatSpeed(downKBps);
+            document.getElementById('upSpeed').textContent = formatSpeed(upKBps);
+
+            if (state.totalMB > 0 && state.consumedMB < state.totalMB) {
+                state.consumedMB = Math.min(state.totalMB, state.consumedMB + (downKB
