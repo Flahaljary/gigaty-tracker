@@ -100,6 +100,12 @@
             transform: scale(0.95);
         }
 
+        .pill-btn.active-float {
+            background-color: rgba(29, 99, 220, 0.14);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
         .subtitle {
             font-size: 12px;
             color: var(--text-muted);
@@ -135,21 +141,7 @@
             text-align: right;
         }
 
-        .date-input {
-            width: 100%;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 9px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-main);
-            outline: none;
-            direction: ltr;
-            text-align: center;
-        }
-
-        .styled-input:focus, .date-input:focus {
+        .styled-input:focus {
             border-color: var(--primary-blue);
             background-color: var(--bg-card);
         }
@@ -164,13 +156,38 @@
         .date-field {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
         }
 
         .date-field label {
             font-size: 12px;
             font-weight: 700;
             color: var(--text-muted);
+        }
+
+        .ymd-selects {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.35fr;
+            gap: 5px;
+            direction: ltr;
+        }
+
+        .ymd-select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            outline: none;
+            text-align: center;
+        }
+
+        .ymd-select:focus {
+            border-color: var(--primary-blue);
+            background-color: var(--bg-card);
         }
 
         .btn-primary {
@@ -204,6 +221,8 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .live-status {
@@ -212,6 +231,12 @@
             gap: 8px;
             font-size: 14px;
             font-weight: 800;
+        }
+
+        .speed-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .pulse-dot {
@@ -479,12 +504,20 @@
 
         <div class="dates-grid">
             <div class="date-field">
-                <label>تاريخ التفعيل</label>
-                <input type="date" id="startDateInput" class="date-input">
+                <label>تاريخ التفعيل (يوم/شهر/سنة)</label>
+                <div class="ymd-selects">
+                    <select id="startDay" class="ymd-select"></select>
+                    <select id="startMonth" class="ymd-select"></select>
+                    <select id="startYear" class="ymd-select"></select>
+                </div>
             </div>
             <div class="date-field">
-                <label>تاريخ الانتهاء</label>
-                <input type="date" id="endDateInput" class="date-input">
+                <label>تاريخ الانتهاء (يوم/شهر/سنة)</label>
+                <div class="ymd-selects">
+                    <select id="endDay" class="ymd-select"></select>
+                    <select id="endMonth" class="ymd-select"></select>
+                    <select id="endYear" class="ymd-select"></select>
+                </div>
             </div>
         </div>
 
@@ -498,7 +531,10 @@
                 <span class="pulse-dot" id="liveDot"></span>
                 <span>مراقب الشبكة اللحظي</span>
             </div>
-            <span class="status-badge" id="connectionStatusBadge">متصل بالشبكة</span>
+            <div class="speed-header-actions">
+                <button class="pill-btn" id="floatingBtn" onclick="toggleFloatingCounter()">عداد عائم</button>
+                <span class="status-badge" id="connectionStatusBadge">متصل بالشبكة</span>
+            </div>
         </div>
 
         <div class="speed-grid">
@@ -532,7 +568,6 @@
         </div>
 
         <div class="circles-grid">
-            <!-- دائرة إجمالي الاستهلاك (أصبحت في الموضع الأول) -->
             <div class="circle-box">
                 <div class="svg-wrapper">
                     <svg viewBox="0 0 100 100">
@@ -547,7 +582,6 @@
                 <span class="circle-label">إجمالي الاستهلاك</span>
             </div>
 
-            <!-- دائرة المتبقي من الباقة (أصبحت في الموضع الثاني) -->
             <div class="circle-box">
                 <div class="svg-wrapper">
                     <svg viewBox="0 0 100 100">
@@ -583,6 +617,69 @@
 
         const CIRCUMFERENCE = 2 * Math.PI * 44;
 
+        function populateDateSelects() {
+            const dayIds = ['startDay', 'endDay'];
+            const monthIds = ['startMonth', 'endMonth'];
+            const yearIds = ['startYear', 'endYear'];
+
+            dayIds.forEach(id => {
+                const sel = document.getElementById(id);
+                sel.innerHTML = '';
+                for (let d = 1; d <= 31; d++) {
+                    const v = String(d).padStart(2, '0');
+                    sel.innerHTML += `<option value="${v}">${v}</option>`;
+                }
+            });
+
+            monthIds.forEach(id => {
+                const sel = document.getElementById(id);
+                sel.innerHTML = '';
+                for (let m = 1; m <= 12; m++) {
+                    const v = String(m).padStart(2, '0');
+                    sel.innerHTML += `<option value="${v}">${v}</option>`;
+                }
+            });
+
+            yearIds.forEach(id => {
+                const sel = document.getElementById(id);
+                sel.innerHTML = '';
+                for (let y = 2025; y <= 2032; y++) {
+                    sel.innerHTML += `<option value="${y}">${y}</option>`;
+                }
+            });
+        }
+
+        function setSelectsFromISO(prefix, isoStr) {
+            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return;
+            const parts = isoStr.split('-');
+            document.getElementById(prefix + 'Year').value = parts[0];
+            document.getElementById(prefix + 'Month').value = parts[1];
+            document.getElementById(prefix + 'Day').value = parts[2];
+        }
+
+        function getISOFromSelects(prefix) {
+            const y = document.getElementById(prefix + 'Year').value;
+            const m = document.getElementById(prefix + 'Month').value;
+            const d = document.getElementById(prefix + 'Day').value;
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const nextMonth = new Date();
+            nextMonth.setDate(today.getDate() + 30);
+
+            setSelectsFromISO('start', formatDateISO(today));
+            setSelectsFromISO('end', formatDateISO(nextMonth));
+        }
+
         function showFeedback(text, isError = false) {
             const el = document.getElementById('feedbackMsg');
             el.style.color = isError ? 'var(--danger-red)' : 'var(--success-green)';
@@ -610,7 +707,6 @@
             }
         }
 
-        // تنسيق السرعة بدءاً من البايت B/s ثم KB/s ثم MB/s ثم GB/s
         function formatSpeedFromKBps(kbps) {
             const bytesPerSec = Math.max(0, (kbps || 0) * 1024);
             if (bytesPerSec < 1024) {
@@ -627,29 +723,10 @@
             return (mb / 1024).toFixed(2) + ' GB/s';
         }
 
-        function formatDateISO(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function setDefaultDates() {
-            const today = new Date();
-            const nextMonth = new Date();
-            nextMonth.setDate(today.getDate() + 30);
-
-            const startEl = document.getElementById('startDateInput');
-            const endEl = document.getElementById('endDateInput');
-
-            if (!startEl.value) startEl.value = formatDateISO(today);
-            if (!endEl.value) endEl.value = formatDateISO(nextMonth);
-        }
-
         function savePackage() {
             const input = document.getElementById('packageInput').value;
-            const startDate = document.getElementById('startDateInput').value || formatDateISO(new Date());
-            const endDate = document.getElementById('endDateInput').value || startDate;
+            const startDate = getISOFromSelects('start');
+            const endDate = getISOFromSelects('end');
             const val = parseArabicNumber(input);
 
             if (isNaN(val) || val <= 0) {
@@ -688,6 +765,24 @@
 
             saveAndRender();
             showFeedback('تم تصفير الباقة');
+        }
+
+        function toggleFloatingCounter() {
+            if (window.AndroidBridge && typeof window.AndroidBridge.toggleFloating === 'function') {
+                window.AndroidBridge.toggleFloating();
+                setTimeout(() => {
+                    try {
+                        const active = Boolean(window.AndroidBridge.isFloatingActive());
+                        const btn = document.getElementById('floatingBtn');
+                        if (btn) {
+                            btn.textContent = active ? 'إخفاء العائم' : 'عداد عائم';
+                            btn.classList.toggle('active-float', active);
+                        }
+                    } catch (e) {}
+                }, 400);
+            } else {
+                showFeedback('العداد العائم يعمل داخل تطبيق أندرويد', true);
+            }
         }
 
         function updateNetworkStatusUI(isOnline) {
@@ -729,6 +824,16 @@
                         state.startDate = stats.startDate || state.startDate;
                         state.endDate = stats.endDate || state.endDate;
                     }
+
+                    if (typeof window.AndroidBridge.isFloatingActive === 'function') {
+                        const active = Boolean(window.AndroidBridge.isFloatingActive());
+                        const btn = document.getElementById('floatingBtn');
+                        if (btn) {
+                            btn.textContent = active ? 'إخفاء العائم' : 'عداد عائم';
+                            btn.classList.toggle('active-float', active);
+                        }
+                    }
+
                     render();
                 } catch (e) {
                     render();
@@ -830,6 +935,7 @@
         }
 
         window.onload = () => {
+            populateDateSelects();
             setDefaultDates();
             updateNetworkStatusUI(navigator.onLine);
             const saved = localStorage.getItem('gigatyWebState');
@@ -841,8 +947,8 @@
                 state.consumedMB = parsed.consumedMB || 0;
                 state.startDate = parsed.startDate || '';
                 state.endDate = parsed.endDate || '';
-                if (state.startDate) document.getElementById('startDateInput').value = state.startDate;
-                if (state.endDate) document.getElementById('endDateInput').value = state.endDate;
+                if (state.startDate) setSelectsFromISO('start', state.startDate);
+                if (state.endDate) setSelectsFromISO('end', state.endDate);
             }
             render();
         };
