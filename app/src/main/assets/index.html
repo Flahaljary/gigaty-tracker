@@ -24,15 +24,15 @@
         }
 
         [data-theme="dark"] {
-            --bg-body: #0f172a;
-            --bg-card: #1e293b;
+            --bg-body: #0b1120;
+            --bg-card: #161f33;
             --bg-inner: #0f172a;
-            --bg-input: #334155;
+            --bg-input: #1e293b;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border-color: #334155;
-            --circle-track: #334155;
-            --shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            --border-color: #273449;
+            --circle-track: #273449;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
 
         * {
@@ -106,6 +106,44 @@
             color: var(--primary-blue);
         }
 
+        .pill-btn.danger-btn {
+            color: var(--danger-red);
+            border-color: rgba(220, 38, 38, 0.35);
+            background-color: rgba(220, 38, 38, 0.08);
+        }
+
+        .close-edit-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-inner);
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-edit-btn:hover {
+            color: var(--danger-red);
+            border-color: rgba(220, 38, 38, 0.4);
+        }
+
+        .edit-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
         .subtitle {
             font-size: 12px;
             color: var(--text-muted);
@@ -131,6 +169,7 @@
             font-size: 12px;
             font-weight: 700;
             color: var(--text-muted);
+            gap: 8px;
         }
 
         .active-summary-bar.visible {
@@ -148,7 +187,7 @@
             font-size: 13px;
             font-weight: 700;
             white-space: nowrap;
-            min-width: 55px;
+            min-width: 68px;
         }
 
         .styled-input {
@@ -158,7 +197,7 @@
             border-radius: 12px;
             padding: 10px 12px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text-main);
             outline: none;
             transition: 0.2s;
@@ -190,27 +229,21 @@
             color: var(--text-muted);
         }
 
-        .ymd-selects {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1.35fr;
-            gap: 5px;
-            direction: ltr;
-        }
-
-        .ymd-select {
+        .date-picker-input {
             width: 100%;
             background-color: var(--bg-input);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 8px 4px;
-            font-size: 11px;
+            border-radius: 12px;
+            padding: 9px 10px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--text-main);
             outline: none;
+            direction: ltr;
             text-align: center;
         }
 
-        .ymd-select:focus {
+        .date-picker-input:focus {
             border-color: var(--primary-blue);
             background-color: var(--bg-card);
         }
@@ -505,10 +538,193 @@
             border-radius: 10px;
             transition: width 0.5s ease, background-color 0.3s;
         }
+
+        /* عداد Wi-Fi المستقل */
+        .wifi-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .wifi-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wifi-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 12px;
+            background-color: rgba(34, 197, 94, 0.14);
+            color: #22c55e;
+        }
+
+        .wifi-badge.inactive {
+            background-color: rgba(148, 163, 184, 0.15);
+            color: var(--text-muted);
+        }
+
+        .wifi-counter-box {
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wifi-total-val {
+            font-size: 18px;
+            font-weight: 800;
+            color: #22c55e;
+            direction: ltr;
+        }
+
+        /* إحصائيات الاستهلاك */
+        .stats-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .period-tabs {
+            display: inline-flex;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .period-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .period-tab.active {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+        }
+
+        .stats-title-col {
+            text-align: right;
+        }
+
+        .stats-heading {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stats-big-val {
+            font-size: 20px;
+            font-weight: 800;
+            direction: ltr;
+            line-height: 1.2;
+        }
+
+        .stats-sub-caption {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chart-bars-wrap {
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 10px 10px;
+            margin-bottom: 12px;
+        }
+
+        .bars-area {
+            height: 115px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 3px;
+            padding: 0 2px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 6px;
+        }
+
+        .bar-col {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .bar-fill {
+            width: 100%;
+            max-width: 14px;
+            min-height: 4px;
+            border-radius: 6px 6px 2px 2px;
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+            transition: height 0.35s ease;
+        }
+
+        .x-axis-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            direction: ltr;
+            padding: 0 2px;
+        }
+
+        .stats-breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            direction: ltr;
+        }
+
+        .legend-dot-wifi {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #22c55e;
+        }
+
+        .legend-dot-cell {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+        }
     </style>
 </head>
 <body>
 
+    <!-- بطاقة إدارة الباقة والتاريخ -->
     <div class="card">
         <div class="header-top">
             <h1 class="app-title">قيقاتي</h1>
@@ -517,37 +733,34 @@
                     <span>☀️</span>
                     <span>🌙</span>
                 </button>
-                <button class="pill-btn" onclick="resetAll()">تصفير</button>
+                <button class="pill-btn danger-btn" onclick="resetAll()">تصفير</button>
             </div>
         </div>
-        <p class="subtitle" id="cardSubtitle">أدخل حجم الباقة وتاريخ التفعيل والانتهاء ليبدأ الخصم اللحظي</p>
+        <p class="subtitle" id="cardSubtitle">إدارة الباقة وتحديد فترة التفعيل والانتهاء (لا يؤثر على استهلاك Wi-Fi)</p>
 
         <div class="inputs-panel" id="inputsPanel">
+            <div class="edit-bar-header" id="editBarHeader" style="display: none;">
+                <span>إعدادات الباقة</span>
+                <button type="button" class="close-edit-btn" onclick="closeInputsEdit()" title="إغلاق">✕</button>
+            </div>
+
             <div class="input-row">
-                <label class="input-label">الباقة:</label>
-                <input type="text" id="packageInput" class="styled-input" placeholder="مثال: 10 أو 15.5 قيقا">
+                <label class="input-label">حجم الباقة:</label>
+                <input type="text" id="packageInput" class="styled-input" placeholder="مثال: 10 أو 15.5 GB">
             </div>
 
             <div class="dates-grid">
                 <div class="date-field">
-                    <label>تاريخ التفعيل (يوم/شهر/سنة)</label>
-                    <div class="ymd-selects">
-                        <select id="startDay" class="ymd-select"></select>
-                        <select id="startMonth" class="ymd-select"></select>
-                        <select id="startYear" class="ymd-select"></select>
-                    </div>
+                    <label>تاريخ التفعيل</label>
+                    <input type="date" id="startDateInput" class="date-picker-input">
                 </div>
                 <div class="date-field">
-                    <label>تاريخ الانتهاء (يوم/شهر/سنة)</label>
-                    <div class="ymd-selects">
-                        <select id="endDay" class="ymd-select"></select>
-                        <select id="endMonth" class="ymd-select"></select>
-                        <select id="endYear" class="ymd-select"></select>
-                    </div>
+                    <label>تاريخ الانتهاء</label>
+                    <input type="date" id="endDateInput" class="date-picker-input">
                 </div>
             </div>
 
-            <button class="btn-primary" onclick="savePackage()">حفظ وتفعيل الباقة</button>
+            <button class="btn-primary" onclick="savePackage()">حفظ إعدادات الباقة</button>
         </div>
 
         <div class="active-summary-bar" id="activeSummaryBar">
@@ -558,6 +771,7 @@
         <div class="feedback-msg" id="feedbackMsg"></div>
     </div>
 
+    <!-- مراقب الشبكة اللحظي -->
     <div class="card">
         <div class="speed-card-header">
             <div class="live-status">
@@ -589,6 +803,7 @@
         </div>
     </div>
 
+    <!-- حالة الباقة ودوائر الاستهلاك -->
     <div class="card">
         <div class="total-banner">
             <span class="total-banner-title">إجمالي الباقة</span>
@@ -639,88 +854,76 @@
         </div>
     </div>
 
+    <!-- عداد Wi-Fi المستقل -->
+    <div class="card">
+        <div class="wifi-card-top">
+            <div class="wifi-title-wrap">
+                <span class="live-status">عداد Wi-Fi المستقل</span>
+                <span class="wifi-badge inactive" id="wifiStatusBadge">غير متصل بالواي فاي</span>
+            </div>
+            <button class="pill-btn danger-btn" onclick="resetWifiCounter()">تصفير Wi-Fi</button>
+        </div>
+
+        <div class="wifi-counter-box">
+            <span class="total-banner-title">إجمالي استهلاك Wi-Fi</span>
+            <span class="wifi-total-val" id="wifiConsumedDisplay">0.0 MB</span>
+        </div>
+    </div>
+
+    <!-- إحصائيات الاستهلاك -->
+    <div class="card">
+        <div class="stats-header-row">
+            <div class="period-tabs">
+                <button class="period-tab" id="tab-month" onclick="setStatsPeriod('month')">شهر</button>
+                <button class="period-tab" id="tab-week" onclick="setStatsPeriod('week')">أسبوع</button>
+                <button class="period-tab active" id="tab-day" onclick="setStatsPeriod('day')">اليوم</button>
+            </div>
+
+            <div class="stats-title-col">
+                <div class="stats-heading">إحصائيات الاستهلاك</div>
+                <div class="stats-big-val" id="statsPeriodTotal">0.00 GB</div>
+                <div class="stats-sub-caption">إجمالي الاستهلاك خلال الفترة</div>
+            </div>
+        </div>
+
+        <div class="chart-bars-wrap">
+            <div class="bars-area" id="statsBarsArea"></div>
+            <div class="x-axis-labels" id="statsXLabels"></div>
+        </div>
+
+        <div class="stats-breakdown-row">
+            <div class="legend-item">
+                <span class="legend-dot-wifi"></span>
+                <span>Wi-Fi</span>
+                <span id="statsWifiBreakdown">0 MB</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot-cell"></span>
+                <span>بيانات الهاتف</span>
+                <span id="statsCellBreakdown">0.00 GB</span>
+            </div>
+        </div>
+    </div>
+
     <script>
         let state = {
             totalMB: 0,
             consumedMB: 0,
+            wifiConsumedMB: 0,
             startDate: '',
             endDate: '',
-            theme: 'light',
-            inputsHidden: false
+            theme: 'dark',
+            inputsHidden: false,
+            statsPeriod: 'day'
+        };
+
+        let historyData = {
+            day: { barsMB: new Array(24).fill(0), cellMB: 0, wifiMB: 0 },
+            week: { barsMB: new Array(7).fill(0), cellMB: 0, wifiMB: 0 },
+            month: { barsMB: new Array(30).fill(0), cellMB: 0, wifiMB: 0 }
         };
 
         const CIRCUMFERENCE = 2 * Math.PI * 44;
-
-        function updateInputsVisibility() {
-            const panel = document.getElementById('inputsPanel');
-            const summary = document.getElementById('activeSummaryBar');
-            const subtitle = document.getElementById('cardSubtitle');
-
-            if (state.totalMB > 0 && state.inputsHidden) {
-                panel.classList.add('hidden');
-                summary.classList.add('visible');
-                subtitle.style.display = 'none';
-            } else {
-                panel.classList.remove('hidden');
-                summary.classList.remove('visible');
-                subtitle.style.display = 'block';
-            }
-        }
-
-        function openInputsForEdit() {
-            state.inputsHidden = false;
-            if (state.totalMB > 0) {
-                document.getElementById('packageInput').value = (state.totalMB / 1024).toString();
-            }
-            updateInputsVisibility();
-        }
-
-        function populateDateSelects() {
-            const dayIds = ['startDay', 'endDay'];
-            const monthIds = ['startMonth', 'endMonth'];
-            const yearIds = ['startYear', 'endYear'];
-
-            dayIds.forEach(id => {
-                const sel = document.getElementById(id);
-                sel.innerHTML = '';
-                for (let d = 1; d <= 31; d++) {
-                    const v = String(d).padStart(2, '0');
-                    sel.innerHTML += `<option value="${v}">${v}</option>`;
-                }
-            });
-
-            monthIds.forEach(id => {
-                const sel = document.getElementById(id);
-                sel.innerHTML = '';
-                for (let m = 1; m <= 12; m++) {
-                    const v = String(m).padStart(2, '0');
-                    sel.innerHTML += `<option value="${v}">${v}</option>`;
-                }
-            });
-
-            yearIds.forEach(id => {
-                const sel = document.getElementById(id);
-                sel.innerHTML = '';
-                for (let y = 2025; y <= 2032; y++) {
-                    sel.innerHTML += `<option value="${y}">${y}</option>`;
-                }
-            });
-        }
-
-        function setSelectsFromISO(prefix, isoStr) {
-            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return;
-            const parts = isoStr.split('-');
-            document.getElementById(prefix + 'Year').value = parts[0];
-            document.getElementById(prefix + 'Month').value = parts[1];
-            document.getElementById(prefix + 'Day').value = parts[2];
-        }
-
-        function getISOFromSelects(prefix) {
-            const y = document.getElementById(prefix + 'Year').value;
-            const m = document.getElementById(prefix + 'Month').value;
-            const d = document.getElementById(prefix + 'Day').value;
-            return `${y}-${m}-${d}`;
-        }
 
         function formatDateISO(dateObj) {
             const y = dateObj.getFullYear();
@@ -733,9 +936,44 @@
             const today = new Date();
             const nextMonth = new Date();
             nextMonth.setDate(today.getDate() + 30);
+            document.getElementById('startDateInput').value = formatDateISO(today);
+            document.getElementById('endDateInput').value = formatDateISO(nextMonth);
+        }
 
-            setSelectsFromISO('start', formatDateISO(today));
-            setSelectsFromISO('end', formatDateISO(nextMonth));
+        function updateInputsVisibility() {
+            const panel = document.getElementById('inputsPanel');
+            const summary = document.getElementById('activeSummaryBar');
+            const subtitle = document.getElementById('cardSubtitle');
+            const editHeader = document.getElementById('editBarHeader');
+
+            if (state.totalMB > 0 && state.inputsHidden) {
+                panel.classList.add('hidden');
+                summary.classList.add('visible');
+                subtitle.style.display = 'none';
+                editHeader.style.display = 'none';
+            } else {
+                panel.classList.remove('hidden');
+                summary.classList.remove('visible');
+                subtitle.style.display = 'block';
+                editHeader.style.display = state.totalMB > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function openInputsForEdit() {
+            state.inputsHidden = false;
+            if (state.totalMB > 0) {
+                document.getElementById('packageInput').value = (state.totalMB / 1024).toString();
+            }
+            if (state.startDate) document.getElementById('startDateInput').value = state.startDate;
+            if (state.endDate) document.getElementById('endDateInput').value = state.endDate;
+            updateInputsVisibility();
+        }
+
+        function closeInputsEdit() {
+            if (state.totalMB <= 0) return;
+            document.getElementById('packageInput').value = '';
+            state.inputsHidden = true;
+            saveAndRender();
         }
 
         function showFeedback(text, isError = false) {
@@ -756,13 +994,21 @@
         }
 
         function formatData(mb) {
-            if (mb <= 0) return '0.00 GB';
-            const gb = mb / 1024;
+            const val = Math.max(0, mb || 0);
+            if (val <= 0) return '0.00 GB';
+            const gb = val / 1024;
             if (gb >= 1) {
                 return gb.toFixed(2) + ' GB';
-            } else {
-                return mb.toFixed(1) + ' MB';
             }
+            return val.toFixed(1) + ' MB';
+        }
+
+        function formatCompactMBorGB(mb) {
+            const val = Math.max(0, mb || 0);
+            if (val >= 1024) {
+                return (val / 1024).toFixed(2) + ' GB';
+            }
+            return Math.round(val) + ' MB';
         }
 
         function formatSpeedFromKBps(kbps) {
@@ -783,12 +1029,17 @@
 
         function savePackage() {
             const input = document.getElementById('packageInput').value;
-            const startDate = getISOFromSelects('start');
-            const endDate = getISOFromSelects('end');
+            const startDate = document.getElementById('startDateInput').value;
+            const endDate = document.getElementById('endDateInput').value;
             const val = parseArabicNumber(input);
 
             if (isNaN(val) || val <= 0) {
                 showFeedback('أدخل حجم الباقة أولاً (مثال: 10)', true);
+                return;
+            }
+
+            if (!startDate || !endDate) {
+                showFeedback('اختر تاريخ التفعيل وتاريخ الانتهاء', true);
                 return;
             }
 
@@ -798,21 +1049,23 @@
             }
 
             state.totalMB = val * 1024;
-            state.consumedMB = 0;
             state.startDate = startDate;
             state.endDate = endDate;
             state.inputsHidden = true;
 
             if (window.AndroidBridge && typeof window.AndroidBridge.savePackageData === 'function') {
-                window.AndroidBridge.savePackageData(state.totalMB, startDate, endDate);
+                window.AndroidBridge.savePackageData(state.totalMB, startDate, endDate, false);
             }
 
             document.getElementById('packageInput').value = '';
             saveAndRender();
-            showFeedback('تم حفظ وتفعيل الباقة بنجاح');
+            showFeedback('تم حفظ إعدادات الباقة وتحديث النسب');
         }
 
         function resetAll() {
+            const confirmed = window.confirm('هل أنت متأكد من تصفير إعدادات واستهلاك الباقة؟');
+            if (!confirmed) return;
+
             state.totalMB = 0;
             state.consumedMB = 0;
             state.startDate = '';
@@ -825,6 +1078,80 @@
 
             saveAndRender();
             showFeedback('تم تصفير الباقة');
+        }
+
+        function resetWifiCounter() {
+            const confirmed = window.confirm('هل أنت متأكد من تصفير عداد استهلاك Wi-Fi؟');
+            if (!confirmed) return;
+
+            state.wifiConsumedMB = 0;
+            if (window.AndroidBridge && typeof window.AndroidBridge.resetWifiData === 'function') {
+                window.AndroidBridge.resetWifiData();
+            }
+            saveAndRender();
+            showFeedback('تم تصفير عداد Wi-Fi');
+        }
+
+        function setStatsPeriod(period) {
+            state.statsPeriod = period;
+            ['day', 'week', 'month'].forEach(p => {
+                const el = document.getElementById('tab-' + p);
+                if (el) el.classList.toggle('active', p === period);
+            });
+            renderStatsChart();
+            saveAndRender();
+        }
+
+        function renderStatsChart() {
+            const p = state.statsPeriod || 'day';
+            const section = historyData[p] || historyData.day;
+            const barsMB = Array.isArray(section.barsMB) ? section.barsMB : [];
+            const cellMB = Number(section.cellMB || 0);
+            const wifiMB = Number(section.wifiMB || 0);
+            const totalPeriodMB = cellMB + wifiMB;
+
+            document.getElementById('statsPeriodTotal').textContent = formatData(totalPeriodMB);
+            document.getElementById('statsWifiBreakdown').textContent = formatCompactMBorGB(wifiMB);
+            document.getElementById('statsCellBreakdown').textContent = formatData(cellMB);
+
+            const barsArea = document.getElementById('statsBarsArea');
+            const xLabels = document.getElementById('statsXLabels');
+            barsArea.innerHTML = '';
+            xLabels.innerHTML = '';
+
+            let displayBars = barsMB;
+            let labels = [];
+
+            if (p === 'day') {
+                const evenIndices = [22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2, 0];
+                displayBars = evenIndices.map(idx => barsMB[idx] || 0);
+                labels = evenIndices.map(idx => String(idx));
+            } else if (p === 'week') {
+                displayBars = [...barsMB].reverse();
+                labels = ['7', '6', '5', '4', '3', '2', '1'];
+            } else {
+                displayBars = [...barsMB].reverse();
+                for (let i = 30; i >= 1; i--) labels.push(String(i));
+            }
+
+            const maxVal = Math.max(0.01, ...displayBars);
+
+            displayBars.forEach(val => {
+                const col = document.createElement('div');
+                col.className = 'bar-col';
+                const pct = Math.max(4, Math.min(100, (val / maxVal) * 100));
+                const fill = document.createElement('div');
+                fill.className = 'bar-fill';
+                fill.style.height = pct + '%';
+                col.appendChild(fill);
+                barsArea.appendChild(col);
+            });
+
+            labels.forEach(lbl => {
+                const sp = document.createElement('span');
+                sp.textContent = lbl;
+                xLabels.appendChild(sp);
+            });
         }
 
         function toggleFloatingCounter() {
@@ -845,25 +1172,33 @@
             }
         }
 
-        function updateNetworkStatusUI(isOnline) {
+        function updateNetworkStatusUI(isCellularOnline, isWifiOnline = false) {
             const dot = document.getElementById('liveDot');
             const badge = document.getElementById('connectionStatusBadge');
+            const wifiBadge = document.getElementById('wifiStatusBadge');
 
-            if (isOnline) {
+            if (wifiBadge) {
+                if (isWifiOnline) {
+                    wifiBadge.textContent = 'متصل بالواي فاي';
+                    wifiBadge.classList.remove('inactive');
+                } else {
+                    wifiBadge.textContent = 'غير متصل بالواي فاي';
+                    wifiBadge.classList.add('inactive');
+                }
+            }
+
+            if (isCellularOnline) {
                 dot.classList.remove('offline');
                 badge.classList.remove('offline');
-                badge.textContent = 'متصل بالشبكة';
+                badge.textContent = 'بيانات الجوال نشطة';
             } else {
                 dot.classList.add('offline');
                 badge.classList.add('offline');
-                badge.textContent = 'غير متصل (متوقف)';
+                badge.textContent = isWifiOnline ? 'على Wi-Fi (متوقف للباقة)' : 'غير متصل (متوقف)';
                 document.getElementById('downSpeed').textContent = '0 B/s';
                 document.getElementById('upSpeed').textContent = '0 B/s';
             }
         }
-
-        window.addEventListener('online', () => updateNetworkStatusUI(true));
-        window.addEventListener('offline', () => updateNetworkStatusUI(false));
 
         setInterval(() => {
             if (window.AndroidBridge && typeof window.AndroidBridge.getRealTimeStats === 'function') {
@@ -871,18 +1206,23 @@
                     const rawData = window.AndroidBridge.getRealTimeStats();
                     const stats = JSON.parse(rawData);
 
-                    updateNetworkStatusUI(Boolean(stats.isConnected));
+                    const cellOnline = Boolean(stats.isConnected);
+                    const wifiOnline = Boolean(stats.isWifiConnected);
+                    updateNetworkStatusUI(cellOnline, wifiOnline);
 
-                    if (stats.isConnected) {
+                    if (cellOnline) {
                         document.getElementById('downSpeed').textContent = formatSpeedFromKBps(stats.downKBps || 0);
                         document.getElementById('upSpeed').textContent = formatSpeedFromKBps(stats.upKBps || 0);
                     }
 
-                    if (typeof stats.totalMB === 'number' && stats.totalMB > 0) {
-                        state.totalMB = stats.totalMB;
-                        state.consumedMB = stats.consumedMB || 0;
-                        state.startDate = stats.startDate || state.startDate;
-                        state.endDate = stats.endDate || state.endDate;
+                    state.totalMB = typeof stats.totalMB === 'number' ? stats.totalMB : state.totalMB;
+                    state.consumedMB = typeof stats.consumedMB === 'number' ? stats.consumedMB : state.consumedMB;
+                    state.wifiConsumedMB = typeof stats.wifiConsumedMB === 'number' ? stats.wifiConsumedMB : state.wifiConsumedMB;
+                    state.startDate = stats.startDate || state.startDate;
+                    state.endDate = stats.endDate || state.endDate;
+
+                    if (stats.history) {
+                        historyData = stats.history;
                     }
 
                     if (typeof window.AndroidBridge.isFloatingActive === 'function') {
@@ -901,17 +1241,20 @@
                 return;
             }
 
-            const isOnline = navigator.onLine;
-            updateNetworkStatusUI(isOnline);
-            if (!isOnline) return;
+            updateNetworkStatusUI(navigator.onLine, false);
+            if (!navigator.onLine) return;
 
-            const downKBps = Math.random() * 900 + 0.2;
-            const upKBps = Math.random() * 180 + 0.1;
+            const downKBps = Math.random() * 800 + 0.5;
+            const upKBps = Math.random() * 150 + 0.2;
             document.getElementById('downSpeed').textContent = formatSpeedFromKBps(downKBps);
             document.getElementById('upSpeed').textContent = formatSpeedFromKBps(upKBps);
 
             if (state.totalMB > 0 && state.consumedMB < state.totalMB) {
-                state.consumedMB = Math.min(state.totalMB, state.consumedMB + (downKBps + upKBps) / 1024);
+                const inc = (downKBps + upKBps) / 1024;
+                state.consumedMB = Math.min(state.totalMB, state.consumedMB + inc);
+                historyData.day.cellMB += inc;
+                const h = new Date().getHours();
+                historyData.day.barsMB[h] = (historyData.day.barsMB[h] || 0) + inc;
                 localStorage.setItem('gigatyWebState', JSON.stringify(state));
                 render();
             }
@@ -937,6 +1280,8 @@
             document.getElementById('consumedPct').textContent = `مستهلك ${Math.round(consumedPct)}%`;
             document.getElementById('remainingPct').textContent = `متبقي ${Math.round(remainingPct)}%`;
             document.getElementById('linearPctText').textContent = Math.round(consumedPct) + '%';
+
+            document.getElementById('wifiConsumedDisplay').textContent = formatCompactMBorGB(state.wifiConsumedMB);
 
             const validityBar = document.getElementById('validityBar');
             if (state.totalMB > 0 && state.startDate && state.endDate) {
@@ -983,6 +1328,8 @@
             const linearFill = document.getElementById('linearFill');
             linearFill.style.width = consumedPct + '%';
             linearFill.style.backgroundColor = consumedPct >= 80 ? '#dc2626' : '#1d63dc';
+
+            renderStatsChart();
         }
 
         function toggleTheme() {
@@ -997,22 +1344,29 @@
         }
 
         window.onload = () => {
-            populateDateSelects();
             setDefaultDates();
-            updateNetworkStatusUI(navigator.onLine);
             const saved = localStorage.getItem('gigatyWebState');
             if (saved) {
-                const parsed = JSON.parse(saved);
-                state.theme = parsed.theme || 'light';
-                document.documentElement.setAttribute('data-theme', state.theme);
-                state.totalMB = parsed.totalMB || 0;
-                state.consumedMB = parsed.consumedMB || 0;
-                state.startDate = parsed.startDate || '';
-                state.endDate = parsed.endDate || '';
-                state.inputsHidden = Boolean(parsed.inputsHidden);
-                if (state.startDate) setSelectsFromISO('start', state.startDate);
-                if (state.endDate) setSelectsFromISO('end', state.endDate);
+                try {
+                    const parsed = JSON.parse(saved);
+                    state.theme = parsed.theme || 'dark';
+                    state.totalMB = parsed.totalMB || 0;
+                    state.consumedMB = parsed.consumedMB || 0;
+                    state.wifiConsumedMB = parsed.wifiConsumedMB || 0;
+                    state.startDate = parsed.startDate || '';
+                    state.endDate = parsed.endDate || '';
+                    state.inputsHidden = Boolean(parsed.inputsHidden);
+                    state.statsPeriod = parsed.statsPeriod || 'day';
+                } catch (e) {}
             }
+            document.documentElement.setAttribute('data-theme', state.theme);
+            ['day', 'week', 'month'].forEach(p => {
+                const el = document.getElementById('tab-' + p);
+                if (el) el.classList.toggle('active', p === state.statsPeriod);
+            });
+            if (state.startDate) document.getElementById('startDateInput').value = state.startDate;
+            if (state.endDate) document.getElementById('endDateInput').value = state.endDate;
+            updateNetworkStatusUI(false, false);
             render();
         };
     </script>
