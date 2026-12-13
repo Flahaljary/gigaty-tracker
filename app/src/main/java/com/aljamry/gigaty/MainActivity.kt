@@ -27,7 +27,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -255,6 +259,81 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun buildHistoryPayload(context: Context): JSONObject {
+        val prefs = context.getSharedPreferences("GigatyPrefs", Context.MODE_PRIVATE)
+        val rawMap = prefs.getString("statsMapJson", "{}") ?: "{}"
+        val mapObj = try {
+            JSONObject(rawMap)
+        } catch (_: Exception) {
+            JSONObject()
+        }
+
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val todayCal = Calendar.getInstance()
+        val todayKey = sdf.format(todayCal.time)
+
+        val todayObj = mapObj.optJSONObject(todayKey)
+        val todayHoursRaw = todayObj?.optJSONArray("hours")
+        val dayBars = JSONArray()
+        var dayCellBytes = 0L
+        var dayWifiBytes = 0L
+
+        for (h in 0 until 24) {
+            val v = todayHoursRaw?.optLong(h, 0L) ?: 0L
+            dayBars.put(v / (1024.0 * 1024.0))
+        }
+        if (todayObj != null) {
+            dayCellBytes = todayObj.optLong("cell", 0L)
+            dayWifiBytes = todayObj.optLong("wifi", 0L)
+        }
+
+        val weekBars = JSONArray()
+        var weekCellBytes = 0L
+        var weekWifiBytes = 0L
+        for (offset in 6 downTo 0) {
+            val c = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -offset) }
+            val k = sdf.format(c.time)
+            val dObj = mapObj.optJSONObject(k)
+            val cBytes = dObj?.optLong("cell", 0L) ?: 0L
+            val wBytes = dObj?.optLong("wifi", 0L) ?: 0L
+            weekCellBytes += cBytes
+            weekWifiBytes += wBytes
+            weekBars.put((cBytes + wBytes) / (1024.0 * 1024.0))
+        }
+
+        val monthBars = JSONArray()
+        var monthCellBytes = 0L
+        var monthWifiBytes = 0L
+        for (offset in 29 downTo 0) {
+            val c = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -offset) }
+            val k = sdf.format(c.time)
+            val dObj = mapObj.optJSONObject(k)
+            val cBytes = dObj?.optLong("cell", 0L) ?: 0L
+            val wBytes = dObj?.optLong("wifi", 0L) ?: 0L
+            monthCellBytes += cBytes
+            monthWifiBytes += wBytes
+            monthBars.put((cBytes + wBytes) / (1024.0 * 1024.0))
+        }
+
+        return JSONObject().apply {
+            put("day", JSONObject().apply {
+                put("barsMB", dayBars)
+                put("cellMB", dayCellBytes / (1024.0 * 1024.0))
+                put("wifiMB", dayWifiBytes / (1024.0 * 1024.0))
+            })
+            put("week", JSONObject().apply {
+                put("barsMB", weekBars)
+                put("cellMB", weekCellBytes / (1024.0 * 1024.0))
+                put("wifiMB", weekWifiBytes / (1024.0 * 1024.0))
+            })
+            put("month", JSONObject().apply {
+                put("barsMB", monthBars)
+                put("cellMB", monthCellBytes / (1024.0 * 1024.0))
+                put("wifiMB", monthWifiBytes / (1024.0 * 1024.0))
+            })
+        }
+    }
+
     inner class WebAppInterface(private val context: Context) {
 
         @JavascriptInterface
@@ -270,14 +349,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun savePackageData(totalMB: Double, startDate: String, endDate: String) {
+        fun savePackageData(totalMB: Double, startDate: String, endDate: String, resetConsumed: Boolean = false) {
+            NetworkMonitorService.syncBackgroundUsage(context)
             val rx = TrafficStats.getTotalRxBytes().coerceAtLeast(0L)
             val tx = TrafficStats.getTotalTxBytes().coerceAtLeast(0L)
+            val totalSys = rx + tx
             val prefs = context.getSharedPreferences("GigatyPrefs", Context.MODE_PRIVATE)
             prefs.edit().apply {
                 putFloat("totalMB", totalMB.toFloat())
-                putLong("consumedBytes", 0L)
-                putLong("lastCheckpointBytes", rx + tx)
+                if (resetConsumed) {
+                    putLong("consumedBytes", 0L)
+                }
+                putLong("lastCheckpointBytes", totalSys)
+                putLong("lastWifiCheckpointBytes", totalSys)
                 putString("startDate", startDate)
                 putString("endDate", endDate)
                 putBoolean("isActive", true)
@@ -288,7 +372,26 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun resetPackageData() {
             val prefs = context.getSharedPreferences("GigatyPrefs", Context.MODE_PRIVATE)
-            prefs.edit().clear().apply()
+            prefs.edit().apply {
+                remove("totalMB")
+                remove("consumedBytes")
+                remove("startDate")
+                remove("endDate")
+                putBoolean("isActive", false)
+                apply()
+            }
+        }
+
+        @JavascriptInterface
+        fun resetWifiData() {
+            val rx = TrafficStats.getTotalRxBytes().coerceAtLeast(0L)
+            val tx = TrafficStats.getTotalTxBytes().coerceAtLeast(0L)
+            val prefs = context.getSharedPreferences("GigatyPrefs", Context.MODE_PRIVATE)
+            prefs.edit().apply {
+                putLong("wifiConsumedBytes", 0L)
+                putLong("lastWifiCheckpointBytes", rx + tx)
+                apply()
+            }
         }
 
         @JavascriptInterface
@@ -299,19 +402,25 @@ class MainActivity : AppCompatActivity() {
             val totalMB = prefs.getFloat("totalMB", 0f).toDouble()
             val consumedBytes = prefs.getLong("consumedBytes", 0L)
             val consumedMB = consumedBytes / (1024.0 * 1024.0)
+            val wifiConsumedBytes = prefs.getLong("wifiConsumedBytes", 0L)
+            val wifiConsumedMB = wifiConsumedBytes / (1024.0 * 1024.0)
             val startDate = prefs.getString("startDate", "") ?: ""
             val endDate = prefs.getString("endDate", "") ?: ""
 
             val cellularNow = NetworkMonitorService.isCellularConnected(context)
+            val wifiNow = NetworkMonitorService.isWifiConnected(context)
 
             val json = JSONObject()
             json.put("isConnected", cellularNow)
+            json.put("isWifiConnected", wifiNow)
             json.put("downKBps", if (cellularNow) NetworkMonitorService.currentDownSpeedBps / 1024.0 else 0.0)
             json.put("upKBps", if (cellularNow) NetworkMonitorService.currentUpSpeedBps / 1024.0 else 0.0)
             json.put("totalMB", totalMB)
             json.put("consumedMB", consumedMB)
+            json.put("wifiConsumedMB", wifiConsumedMB)
             json.put("startDate", startDate)
             json.put("endDate", endDate)
+            json.put("history", buildHistoryPayload(context))
             return json.toString()
         }
     }
