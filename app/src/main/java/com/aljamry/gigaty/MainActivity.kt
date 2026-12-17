@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -42,14 +43,81 @@ class MainActivity : AppCompatActivity() {
     private var isFloatingVisible = false
     private val floatingHandler = Handler(Looper.getMainLooper())
 
+    // ===== قياس سرعة Wi-Fi (للعرض فقط، لا يؤثر على أي قيمة مخزنة) =====
+    private val wifiSpeedLock = Any()
+    private var wifiLastSampleTime = 0L
+    private var wifiLastRx = -1L
+    private var wifiLastTx = -1L
+    @Volatile private var wifiDownBps = 0L
+    @Volatile private var wifiUpBps = 0L
+
+    private fun sampleWifiSpeed() {
+        synchronized(wifiSpeedLock) {
+            val totalRx = TrafficStats.getTotalRxBytes()
+            val totalTx = TrafficStats.getTotalTxBytes()
+            val mobileRx = TrafficStats.getMobileRxBytes()
+            val mobileTx = TrafficStats.getMobileTxBytes()
+
+            if (totalRx == TrafficStats.UNSUPPORTED.toLong() ||
+                totalTx == TrafficStats.UNSUPPORTED.toLong()
+            ) {
+                wifiDownBps = 0L
+                wifiUpBps = 0L
+                return
+            }
+
+            val safeMobileRx = if (mobileRx == TrafficStats.UNSUPPORTED.toLong()) 0L else mobileRx
+            val safeMobileTx = if (mobileTx == TrafficStats.UNSUPPORTED.toLong()) 0L else mobileTx
+
+            val rx = (totalRx - safeMobileRx).coerceAtLeast(0L)
+            val tx = (totalTx - safeMobileTx).coerceAtLeast(0L)
+            val now = SystemClock.elapsedRealtime()
+
+            if (wifiLastSampleTime == 0L || wifiLastRx < 0L) {
+                wifiLastSampleTime = now
+                wifiLastRx = rx
+                wifiLastTx = tx
+                wifiDownBps = 0L
+                wifiUpBps = 0L
+                return
+            }
+
+            val dt = now - wifiLastSampleTime
+            if (dt < 500L) return
+
+            val dRx = (rx - wifiLastRx).coerceAtLeast(0L)
+            val dTx = (tx - wifiLastTx).coerceAtLeast(0L)
+            wifiDownBps = dRx * 1000L / dt
+            wifiUpBps = dTx * 1000L / dt
+
+            wifiLastSampleTime = now
+            wifiLastRx = rx
+            wifiLastTx = tx
+        }
+    }
+
     private val floatingUpdater = object : Runnable {
         override fun run() {
             if (isFloatingVisible && floatingView != null) {
                 val downTv = floatingView?.findViewById<TextView>(1001)
                 val upTv = floatingView?.findViewById<TextView>(1002)
                 val cellularNow = NetworkMonitorService.isCellularConnected(this@MainActivity)
-                val downStr = if (cellularNow) formatSpeedBytes(NetworkMonitorService.currentDownSpeedBps) else "0 B/s"
-                val upStr = if (cellularNow) formatSpeedBytes(NetworkMonitorService.currentUpSpeedBps) else "0 B/s"
+                val wifiNow = NetworkMonitorService.isWifiConnected(this@MainActivity)
+
+                val downStr: String
+                val upStr: String
+                if (wifiNow) {
+                    sampleWifiSpeed()
+                    downStr = formatSpeedBytes(wifiDownBps)
+                    upStr = formatSpeedBytes(wifiUpBps)
+                } else if (cellularNow) {
+                    downStr = formatSpeedBytes(NetworkMonitorService.currentDownSpeedBps)
+                    upStr = formatSpeedBytes(NetworkMonitorService.currentUpSpeedBps)
+                } else {
+                    downStr = "0 B/s"
+                    upStr = "0 B/s"
+                }
+
                 downTv?.text = "↓ $downStr"
                 upTv?.text = "↑ $upStr"
                 floatingHandler.postDelayed(this, 1000)
@@ -410,11 +478,25 @@ class MainActivity : AppCompatActivity() {
             val cellularNow = NetworkMonitorService.isCellularConnected(context)
             val wifiNow = NetworkMonitorService.isWifiConnected(context)
 
+            if (wifiNow) {
+                sampleWifiSpeed()
+            } else {
+                wifiDownBps = 0L
+                wifiUpBps = 0L
+                synchronized(wifiSpeedLock) {
+                    wifiLastSampleTime = 0L
+                    wifiLastRx = -1L
+                    wifiLastTx = -1L
+                }
+            }
+
             val json = JSONObject()
             json.put("isConnected", cellularNow)
             json.put("isWifiConnected", wifiNow)
             json.put("downKBps", if (cellularNow) NetworkMonitorService.currentDownSpeedBps / 1024.0 else 0.0)
             json.put("upKBps", if (cellularNow) NetworkMonitorService.currentUpSpeedBps / 1024.0 else 0.0)
+            json.put("wifiDownKBps", if (wifiNow) wifiDownBps / 1024.0 else 0.0)
+            json.put("wifiUpKBps", if (wifiNow) wifiUpBps / 1024.0 else 0.0)
             json.put("totalMB", totalMB)
             json.put("consumedMB", consumedMB)
             json.put("wifiConsumedMB", wifiConsumedMB)
